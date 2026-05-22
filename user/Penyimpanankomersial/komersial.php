@@ -1,0 +1,302 @@
+<?php
+session_start();
+include "../../config/koneksi.php";
+
+
+/* ================= SEARCH ================= */
+
+$where="";
+$search="";
+
+if(isset($_GET['search']) && $_GET['search']!=""){
+
+    $search=$_GET['search'];
+
+    $where=" AND (
+        nomor_naskah_dinas LIKE '%$search%'
+        OR jenis_naskah_dinas LIKE '%$search%'
+        OR perihal LIKE '%$search%'
+    )";
+}
+
+$data = mysqli_query($conn,"
+SELECT * FROM arsip_hsse
+WHERE sub_bagian='SUB BAGIAN KOMERSIAL'
+AND kelompok='KOMERSIAL'
+$where
+ORDER BY CAST(tahun AS UNSIGNED) DESC, id DESC
+");
+
+$total = mysqli_num_rows($data);
+?>
+
+<!DOCTYPE html>
+<html>
+<head>
+
+<title>Data Arsip Sub Bagian Komersil Kepatuhan Bisnis - Kelompok KOMERSIL</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<style>
+
+body{
+background:#eef2f7;
+font-family:Segoe UI;
+}
+
+.card{
+border:none;
+border-radius:15px;
+box-shadow:0 8px 25px rgba(0,0,0,0.08);
+}
+
+.table-container{
+max-height:520px;
+overflow:auto;
+}
+
+th{
+position:sticky;
+top:0;
+background:#0d6efd;
+color:white;
+font-size:13px;
+}
+
+.table td{
+font-size:13px;
+}
+
+.btn-group .btn{
+font-size:12px;
+}
+
+input{
+text-transform:uppercase;
+}
+
+.logo{
+height:40px;
+margin-right:10px;
+}
+
+.header-title{
+display:flex;
+align-items:center;
+gap:10px;
+}
+
+.header-title{
+display:flex;
+align-items:center;
+gap:12px;
+}
+
+/* Kotak Logo */
+
+.logo-box{
+
+background:white;
+padding:6px 10px;
+border-radius:8px;
+
+box-shadow:0 4px 10px rgba(0,0,0,0.15);
+
+/* motif garis */
+background-image: repeating-linear-gradient(
+45deg,
+#ffffff,
+#ffffff 10px,
+#f2f2f2 10px,
+#f2f2f2 20px
+);
+
+}
+
+.logo{
+height:50px;
+object-fit:contain;
+}
+tr.group-tahun {
+    background: #0d6efd;
+    color: white;
+    font-weight: bold;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container mt-4">
+
+<div class="card">
+
+<div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+
+<div class="header-title">
+<div class="logo-box">
+<img src="../../assets/lo.png" class="logo">
+</div>
+<h5 class="mb-0 text-white">
+ARSIP DIGITAL - PT PELINDO (PERSERO) TELUK BAYUR REGIONAL II <br>
+BAGIAN KOMERSIAL - KELOMPOK KERJA KOMERSIAL
+</h5>
+
+</div>
+
+<div>
+
+<a href="../dashboard.php" class="btn btn-danger btn-sm">
+← Kembali
+</a>
+
+</div>
+
+</div>
+
+<div class="card-body">
+
+<form method="GET" class="mb-3">
+
+<div class="input-group">
+
+<input type="text"
+name="search"
+class="form-control"
+placeholder="Cari nomor / jenis / perihal"
+value="<?= $search ?>">
+
+<button class="btn btn-primary">
+Search
+</button>
+
+<a href="komersial.php" class="btn btn-secondary">
+Reset
+</a>
+
+</div>
+
+</form>
+
+<p><b>Total Data :</b> <?= $total ?></p>
+
+<div class="table-container">
+
+<table class="table table-bordered table-hover table-sm">
+
+<tr>
+<th>No</th>
+<th>Kode Unit</th>
+<th>Indeks</th>
+<th>Berkas Fisik</th>
+<th>Judul Berkas</th>
+<th>Isi Berkas</th>
+<th>Jenis Naskah</th>
+<th>Klasifikasi</th>
+<th>Nomor Naskah</th>
+<th>Tanggal</th>
+<th>Perihal</th>
+<th>Tahun</th>
+<th>Tingkat</th>
+<th>Kondisi</th>
+<th>Lokasi</th>
+<th>Keterangan</th>
+<th>status arsip</th>
+<th>File Arsip</th>
+</tr>
+
+
+<?php $no=1; $tahun_sekarang = ""; while($row=mysqli_fetch_assoc($data)){
+
+    // cek kalau tahun berubah
+    if($tahun_sekarang != $row['tahun']){
+        
+        $tahun_sekarang = $row['tahun'];
+        
+        echo "
+        <tr style='background:#222; color:white; font-weight:bold;'>
+            <td colspan='20'>
+                📁 TAHUN $tahun_sekarang
+            </td>
+        </tr>
+        ";
+    }
+     ?>
+
+<tr>
+
+<td><?= $no++; ?></td>
+<td><?= $row['kode_unit']; ?></td>
+<td><?= $row['indeks']; ?></td>
+<td><?= $row['berkas_fisik']; ?></td>
+<td><?= $row['judul_berkas']; ?></td>
+<td><?= $row['isi_berkas_fisik']; ?></td>
+<td><?= $row['jenis_naskah_dinas']; ?></td>
+<td><?= $row['klasifikasi']; ?></td>
+<td><?= $row['nomor_naskah_dinas']; ?></td>
+<td><?= $row['tanggal']; ?></td>
+<td><?= $row['perihal']; ?></td>
+<td><?= $row['tahun']; ?></td>
+<td><?= $row['tingkat_perkembangan']; ?></td>
+<td><?= $row['kondisi']; ?></td>
+<td><?= $row['lokasi_simpan']; ?></td>
+<td><?= $row['keterangan']; ?></td>
+<td><?= $row['status_arsip']; ?></td>
+
+<!-- 🔥 FILE ARSIP -->
+<td>
+<?php if($row['file_upload']){ 
+
+    $file = $row['file_upload'];
+    $ext = strtolower(pathinfo($file, PATHINFO_EXTENSION));
+
+    // Tentukan icon
+    if(in_array($ext, ['jpg','jpeg','png'])){
+        $icon = "🖼️";
+    } elseif($ext == 'pdf'){
+        $icon = "📄";
+    } else {
+        $icon = "📁";
+    }
+?>
+
+<div class="d-flex align-items-center gap-2">
+
+    <!-- 🔥 ICON FILE -->
+    <span style="font-size:20px;"><?= $icon ?></span>
+
+    <!-- 🔥 TOMBOL -->
+    <div class="d-flex gap-1">
+        <a href="../../uploads/<?= $file ?>" target="_blank" class="btn btn-sm btn-primary">👁</a>
+        <a href="../../uploads/<?= $file ?>" download class="btn btn-sm btn-success">⬇</a>
+    </div>
+
+</div>
+
+<?php } else { ?>
+    <span class="text-muted">-</span>
+<?php } ?>
+</td>
+
+</tr>
+
+<?php } ?>
+
+</table>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+
+</body>
+</html>
